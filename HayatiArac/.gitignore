@@ -1,0 +1,4 @@
+# Yerel ortam değişkenleri (secret içerir) — asla commit edilmez
+.env
+.env.*
+!.env.example

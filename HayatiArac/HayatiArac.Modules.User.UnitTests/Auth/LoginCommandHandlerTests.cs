@@ -38,6 +38,7 @@ public class LoginCommandHandlerTests
 
         result.Error.Code.Should().Be("Auth.InvalidCredentials",
             "yanlış şifrede, hesabın doğrulanmamış olduğu bilgisi verilmemeli");
+        result.Error.Metadata.Should().BeEmpty("yanlış şifrede userId gibi hesap bilgileri dönmemeli");
     }
 
     [Fact]
@@ -50,6 +51,10 @@ public class LoginCommandHandlerTests
         var result = await _handler.Handle(Command(user.Email, "correct"), default);
 
         result.Error.Code.Should().Be("Auth.AccountNotVerified");
+        result.Error.Metadata["userId"].Should().Be(user.Id);
+        result.Error.Metadata["email"].Should().Be(user.Email);
+        result.Error.Metadata["emailVerified"].Should().Be(false);
+        result.Error.Metadata["phoneVerified"].Should().Be(false);
     }
 
     private static LoginCommand Command(string email, string password) =>

@@ -84,6 +84,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 // Nginx arkasında gerçek istemci IP'si ve şeması (rate limiting, loglama, Origin kontrolü için).
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
+    nginx.conf
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
     options.KnownProxies.Clear();
     options.KnownProxies.Add(IPAddress.Loopback);

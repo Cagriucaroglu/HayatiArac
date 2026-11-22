@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
-export function useCountdown(seconds: number) {
-  const [remaining, setRemaining] = useState(seconds)
+// seconds: restart() ile başlayan süre; initial: ilk render'daki süre (0 = hemen hazır).
+export function useCountdown(seconds: number, initial = seconds) {
+  const [remaining, setRemaining] = useState(initial)
 
   useEffect(() => {
     if (remaining <= 0) return

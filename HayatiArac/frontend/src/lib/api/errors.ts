@@ -6,6 +6,8 @@ export type ProblemDetails = {
   detail?: string
   code?: string
   errors?: Record<string, string[]>
+  // Hata koduna özel ek alanlar (ör. Auth.AccountNotVerified → userId)
+  [extension: string]: unknown
 }
 
 const FALLBACK_MESSAGES: Record<number, string> = {
@@ -22,6 +24,8 @@ export class ApiError extends Error {
   readonly status: number
   readonly code: string | undefined
   readonly fieldErrors: Record<string, string[]>
+  // Hata koduna özel ek alanlar (backend Error.WithMetadata). Okuyan taraf şemayla doğrulamalı.
+  readonly details: Readonly<Record<string, unknown>>
 
   constructor(status: number, problem: ProblemDetails | null) {
     super(problem?.detail ?? FALLBACK_MESSAGES[status] ?? 'Beklenmeyen bir hata oluştu.')
@@ -29,6 +33,7 @@ export class ApiError extends Error {
     this.status = status
     this.code = problem?.code
     this.fieldErrors = problem?.errors ?? {}
+    this.details = problem ?? {}
   }
 }
 

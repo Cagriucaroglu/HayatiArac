@@ -9,7 +9,10 @@ import type { OtpChannel } from '../types'
 
 export function VerifyPage() {
   const [pending] = useState(readPendingVerification)
-  const [verified, setVerified] = useState<Record<OtpChannel, boolean>>({ email: false, phone: false })
+  const [verified, setVerified] = useState<Record<OtpChannel, boolean>>(() => ({
+    email: pending?.emailVerified ?? false,
+    phone: pending?.phoneVerified ?? false,
+  }))
   const allVerified = verified.email && verified.phone
 
   useEffect(() => {
@@ -22,16 +25,16 @@ export function VerifyPage() {
         <CardHeader>
           <CardTitle>Doğrulama bilgisi bulunamadı</CardTitle>
           <CardDescription>
-            Doğrulama sayfası kayıttan hemen sonra, aynı sekmede açılır. Yeni bir kayıt oluşturabilir
-            ya da hesabınız doğrulanmışsa giriş yapabilirsiniz.
+            Doğrulamayı yarım bıraktıysanız e-posta ve şifrenizle giriş yapın; sizi kaldığınız yere
+            yönlendireceğiz. Henüz hesabınız yoksa kayıt olabilirsiniz.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex gap-2">
           <Button asChild>
-            <Link to="/kayit">Kayıt ol</Link>
+            <Link to="/giris">Giriş yap</Link>
           </Button>
           <Button variant="outline" asChild>
-            <Link to="/giris">Giriş yap</Link>
+            <Link to="/kayit">Kayıt ol</Link>
           </Button>
         </CardContent>
       </Card>
@@ -46,7 +49,9 @@ export function VerifyPage() {
       <CardHeader>
         <CardTitle>Hesabınızı doğrulayın</CardTitle>
         <CardDescription>
-          {pending.email} adresine ve telefonunuza gönderilen 6 haneli kodları girin.
+          {pending.codesJustSent
+            ? `${pending.email} adresine ve telefonunuza gönderilen 6 haneli kodları girin.`
+            : 'Hesabınızın doğrulaması tamamlanmamış. Önceki kodların süresi dolmuş olabilir; "Kodu tekrar gönder" ile yeni kod isteyebilirsiniz.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6">
@@ -56,7 +61,8 @@ export function VerifyPage() {
           <OtpVerifyForm
             channel="email"
             userId={pending.userId}
-            label="E-posta doğrulama kodu"
+            label={`E-posta doğrulama kodu (${pending.email})`}
+            codeJustSent={pending.codesJustSent}
             onVerified={markVerified('email')}
           />
         )}
@@ -68,6 +74,7 @@ export function VerifyPage() {
             channel="phone"
             userId={pending.userId}
             label="SMS doğrulama kodu"
+            codeJustSent={pending.codesJustSent}
             onVerified={markVerified('phone')}
           />
         )}

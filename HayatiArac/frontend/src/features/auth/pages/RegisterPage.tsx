@@ -55,7 +55,13 @@ export function RegisterPage() {
   const mutation = useMutation({
     mutationFn: registerUser,
     onSuccess: (data) => {
-      savePendingVerification({ userId: data.userId, email: data.email })
+      savePendingVerification({
+        userId: data.userId,
+        email: data.email,
+        emailVerified: false,
+        phoneVerified: false,
+        codesJustSent: true,
+      })
       void navigate('/dogrula', { replace: true })
     },
     onError: (error) => {

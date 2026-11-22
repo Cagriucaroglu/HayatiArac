@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { Link, Navigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { FormField } from '@/components/FormField'
 import { Button } from '@/components/ui/button'
@@ -12,9 +12,11 @@ import { useAuth } from '@/lib/auth/useAuth'
 import { fieldA11y } from '@/lib/fieldA11y'
 import { safeRedirect } from '@/lib/safeRedirect'
 import { login } from '../api'
+import { pendingFromNotVerifiedError, savePendingVerification } from '../pendingVerification'
 import { loginSchema, type LoginInput } from '../schemas'
 
 export function LoginPage() {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const redirectTo = safeRedirect(searchParams.get('redirect'))
   const { status } = useAuth()
@@ -28,7 +30,18 @@ export function LoginPage() {
     defaultValues: { emailOrUsername: '', password: '' },
   })
 
-  const mutation = useMutation({ mutationFn: login, onSuccess: signIn })
+  const mutation = useMutation({
+    mutationFn: login,
+    onSuccess: signIn,
+    // Şifre doğru ama hesap doğrulanmamışsa doğrulamaya kaldığı yerden devam eder.
+    onError: (error) => {
+      const pending = pendingFromNotVerifiedError(error)
+      if (pending) {
+        savePendingVerification(pending)
+        void navigate('/dogrula')
+      }
+    },
+  })
 
   // Giriş başarılı olunca (veya zaten oturum varsa) güvenli dönüş adresine git.
   if (status === 'authenticated') return <Navigate to={redirectTo} replace />

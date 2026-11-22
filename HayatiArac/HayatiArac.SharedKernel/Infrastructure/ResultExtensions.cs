@@ -23,6 +23,6 @@ public static class ResultExtensions
             statusCode: statusCode,
             title: title,
             detail: error.Description,
-            extensions: new Dictionary<string, object?> { ["code"] = error.Code });
+            extensions: new Dictionary<string, object?>(error.Metadata) { ["code"] = error.Code });
     }
 }

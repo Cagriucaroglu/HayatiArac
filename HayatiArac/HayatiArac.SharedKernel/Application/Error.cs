@@ -17,6 +17,13 @@ public sealed record Error
     public string Message => Description; // Alias for endpoint compatibility
     public ErrorType Type { get; }
 
+    // İstemciye ProblemDetails "extensions" olarak giden ek bilgiler (ör. doğrulanmamış hesabın userId'si).
+    public IReadOnlyDictionary<string, object?> Metadata { get; private init; } =
+        System.Collections.ObjectModel.ReadOnlyDictionary<string, object?>.Empty;
+
+    public Error WithMetadata(string key, object? value) =>
+        this with { Metadata = new Dictionary<string, object?>(Metadata) { [key] = value } };
+
     public static Error Failure(string code, string description) =>
         new(code, description, ErrorType.Failure);
 

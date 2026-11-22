@@ -70,8 +70,15 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
         }
 
         // Hesap durumu bilgisi sadece şifre doğruysa verilir; aksi halde hesabın varlığı sızardı.
+        // Şifreyi bilen hesap sahibine, doğrulamaya kaldığı yerden devam edebilmesi için userId ve
+        // hangi kanalların doğrulandığı bilgisi verilir.
         if (!user.IsFullyVerified)
-            return Result.Failure<LoginResponse>(Error.Validation("Auth.AccountNotVerified", "Hesabiniz dogrulanmamis. Lutfen e-posta ve telefon dogrulamasini tamamlayiniz."));
+            return Result.Failure<LoginResponse>(
+                Error.Validation("Auth.AccountNotVerified", "Hesabiniz dogrulanmamis. Lutfen e-posta ve telefon dogrulamasini tamamlayiniz.")
+                    .WithMetadata("userId", user.Id)
+                    .WithMetadata("email", user.Email)
+                    .WithMetadata("emailVerified", user.IsEmailVerified)
+                    .WithMetadata("phoneVerified", user.IsPhoneVerified));
 
         if (!user.IsActive)
             return Result.Failure<LoginResponse>(Error.Validation("Auth.AccountInactive", "Hesabiniz aktif degil."));

@@ -20,13 +20,15 @@ type OtpVerifyFormProps = {
   channel: OtpChannel
   userId: string
   label: string
+  // true: kod az önce (kayıtta) gönderildi, tekrar gönderim bekleme süresinden sonra açılır.
+  // false: kodun süresi dolmuş olabilir, tekrar gönderim hemen açıktır.
+  codeJustSent: boolean
   onVerified: () => void
 }
 
-export function OtpVerifyForm({ channel, userId, label, onVerified }: OtpVerifyFormProps) {
+export function OtpVerifyForm({ channel, userId, label, codeJustSent, onVerified }: OtpVerifyFormProps) {
   const id = `otp-${channel}`
-  // Kod kayıt sırasında gönderildi; tekrar gönderim hemen değil, bekleme süresinden sonra açılır.
-  const cooldown = useCountdown(RESEND_COOLDOWN_SECONDS)
+  const cooldown = useCountdown(RESEND_COOLDOWN_SECONDS, codeJustSent ? RESEND_COOLDOWN_SECONDS : 0)
 
   const {
     register,

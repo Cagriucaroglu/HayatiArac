@@ -16,11 +16,10 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     // Dev'de /api istekleri aynı origin'den çıkıyormuş gibi API'ye iletilir; bu sayede CORS gerekmez.
-    // secure: false → ASP.NET Core'un self-signed geliştirme sertifikası kabul edilir.
+    // Docker Compose, API'yi Nginx üzerinden localhost:8080 adresinde yayınlar.
     proxy: {
       '/api': {
-        target: 'https://localhost:7024',
-        secure: false,
+        target: 'http://localhost:8080',
       },
     },
   },

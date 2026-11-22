@@ -52,6 +52,12 @@ services:
     depends_on:
       - api
 
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
   api:
     build:
       context: .
@@ -64,6 +70,13 @@ services:
       RabbitMQ__Host: "rabbitmq://rabbitmq"
       RabbitMQ__Username: "guest"
       RabbitMQ__Password: "guest"
+      Jwt__Secret: ${JWT_SECRET:?JWT_SECRET tanimli degil - .env dosyasini kontrol edin}
+      Smtp__Host: "mailpit"
+      Smtp__Port: "1025"
+      Smtp__Username: "noreply@hayatiarac.com"
+      Smtp__Password: ${SMTP_PASSWORD:?SMTP_PASSWORD tanimli degil - .env dosyasini kontrol edin}
+      Smtp__FromEmail: "noreply@hayatiarac.local"
+      Smtp__EnableSsl: "false"
     depends_on:
       sqlserver:
         condition: service_healthy
