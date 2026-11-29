@@ -28,7 +28,7 @@ internal sealed class ResendPhoneOtpEndpoint : IEndpoint
         .WithSummary("Telefon OTP yeniden gönder")
         .WithTags("Authentication")
         .AllowAnonymous()
-        .RequireRateLimiting(RateLimitPolicies.Otp)
+        .RequireRateLimiting(RateLimitPolicies.OtpResend)
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status400BadRequest);
     }

@@ -77,6 +77,8 @@ services:
       Smtp__Password: ${SMTP_PASSWORD:?SMTP_PASSWORD tanimli degil - .env dosyasini kontrol edin}
       Smtp__FromEmail: "noreply@hayatiarac.local"
       Smtp__EnableSsl: "false"
+      # Nginx ayrı container'da (172.28.x); X-Forwarded-For'u sadece bu ağdan kabul et.
+      ForwardedHeaders__KnownNetworks__0: "172.28.0.0/16"
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -86,6 +88,13 @@ services:
         condition: service_healthy
     volumes:
       - api-logs:/app/logs
+
+# Ağ adres aralığı sabit; API'deki ForwardedHeaders__KnownNetworks__0 bununla aynı olmalı.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
 
 volumes:
   sqlserver-data:

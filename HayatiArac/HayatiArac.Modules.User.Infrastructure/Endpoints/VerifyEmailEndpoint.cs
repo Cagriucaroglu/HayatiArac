@@ -28,7 +28,7 @@ internal sealed class VerifyEmailEndpoint : IEndpoint
         .WithSummary("E-posta OTP doğrulama")
         .WithTags("Authentication")
         .AllowAnonymous()
-        .RequireRateLimiting(RateLimitPolicies.Otp)
+        .RequireRateLimiting(RateLimitPolicies.OtpVerify)
         .Produces(StatusCodes.Status200OK)
         .Produces(StatusCodes.Status400BadRequest);
     }
