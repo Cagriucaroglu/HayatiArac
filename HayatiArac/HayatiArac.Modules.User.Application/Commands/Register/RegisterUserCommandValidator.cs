@@ -1,4 +1,5 @@
 using FluentValidation;
+using HayatiArac.Modules.User.Application.Security;
 
 namespace HayatiArac.Modules.User.Application.Commands.Register;
 
@@ -10,9 +11,14 @@ public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUse
             .NotEmpty().WithMessage("E-posta adresi gereklidir.")
             .EmailAddress().WithMessage("Gecerli bir e-posta adresi giriniz.");
 
+        // Sadece yeni kayıtlar için; mevcut kullanıcılar eski (6 karakterlik) şifreleriyle giriş yapabilir.
         RuleFor(x => x.Password)
-            .NotEmpty().WithMessage("Sifre gereklidir.")
-            .MinimumLength(6).WithMessage("Sifre en az 6 karakter olmalidir.");
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage("Şifre gereklidir.")
+            .MinimumLength(8).WithMessage("Şifre en az 8 karakter olmalıdır.")
+            .MaximumLength(128).WithMessage("Şifre en fazla 128 karakter olabilir.")
+            .Must(password => !CommonPasswords.IsCommon(password))
+                .WithMessage("Bu şifre çok yaygın ve kolay tahmin edilir. Lütfen daha güçlü bir şifre seçin.");
 
         RuleFor(x => x.FirstName)
             .NotEmpty().WithMessage("Ad gereklidir.")

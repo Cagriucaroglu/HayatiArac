@@ -7,8 +7,11 @@ namespace HayatiArac.Modules.User.Application.Commands.Login;
 
 public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<LoginResponse>>
 {
+    // Var olmayan kullanıcı, yanlış şifre ve kilitli hesap için TEK ve aynı yanıt.
+    // "Hesap kilitlendi" demek, kilitlenebilen (yani var olan) bir hesap olduğunu sızdırırdı.
     private static readonly Error InvalidCredentials =
-        Error.Validation("Auth.InvalidCredentials", "E-posta/kullanıcı adı veya şifre hatalı.");
+        Error.Validation("Auth.InvalidCredentials",
+            "E-posta/kullanıcı adı veya şifre hatalı. Çok sayıda hatalı denemeden sonra giriş geçici olarak engellenir.");
 
     // Var olmayan kullanıcıda karşılaştırılacak, rastgele bir şifrenin hash'i (ilk ihtiyaçta bir kez üretilir).
     private static string? _dummyPasswordHash;
@@ -45,9 +48,14 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
             return Result.Failure<LoginResponse>(InvalidCredentials);
         }
 
-        // Kilitliyken şifre denenmez (brute-force'u durdurur).
+        // Kilitliyken şifre doğru olsa bile giriş yapılmaz (brute-force'u durdurur).
+        // Hash yine de hesaplanır ama sonucu kullanılmaz: kilitli yanıt diğer hatalardan
+        // daha hızlı dönerse, süre farkından hesabın var olduğu anlaşılırdı.
         if (user.IsLockedOut())
-            return Result.Failure<LoginResponse>(Error.Validation("Auth.AccountLocked", "Hesabiniz kilitlendi. Lutfen daha sonra tekrar deneyin."));
+        {
+            _passwordHasher.VerifyPassword(request.Password, user.PasswordHash);
+            return Result.Failure<LoginResponse>(InvalidCredentials);
+        }
 
         // Verify password
         var isPasswordValid = _passwordHasher.VerifyPassword(request.Password, user.PasswordHash);
@@ -62,7 +70,7 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
             {
                 user.LockAccount(15);
                 await _userRepository.UpdateAsync(user, cancellationToken);
-                return Result.Failure<LoginResponse>(Error.Validation("Auth.AccountLockedDueToFailedAttempts", "Account locked due to too many failed login attempts"));
+                return Result.Failure<LoginResponse>(InvalidCredentials);
             }
 
             await _userRepository.UpdateAsync(user, cancellationToken);

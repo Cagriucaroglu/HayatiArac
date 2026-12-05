@@ -57,6 +57,36 @@ public class LoginCommandHandlerTests
         result.Error.Metadata["phoneVerified"].Should().Be(false);
     }
 
+    [Fact]
+    public async Task Handle_ReturnsGenericError_WhenFifthWrongAttemptLocksAccount()
+    {
+        var user = ApplicationUser.Register("lock@test.com", "Kilit", "Test", "real-hash", "5551234567");
+        user.FailedLoginAttempts = 4;
+        _userRepository.GetByEmailAsync(user.Email, Arg.Any<CancellationToken>()).Returns(user);
+        _passwordHasher.VerifyPassword("wrong", "real-hash").Returns(false);
+
+        var result = await _handler.Handle(Command(user.Email, "wrong"), default);
+
+        user.IsLockedOut().Should().BeTrue();
+        result.Error.Code.Should().Be("Auth.InvalidCredentials",
+            "kilitlenme mesajı, hesabın var olduğunu sızdırmamalı");
+    }
+
+    [Fact]
+    public async Task Handle_ReturnsGenericError_WhenAccountLocked_EvenWithCorrectPassword()
+    {
+        var user = ApplicationUser.Register("lock@test.com", "Kilit", "Test", "real-hash", "5551234567");
+        user.LockAccount(15);
+        _userRepository.GetByEmailAsync(user.Email, Arg.Any<CancellationToken>()).Returns(user);
+        _passwordHasher.VerifyPassword("correct", "real-hash").Returns(true);
+
+        var result = await _handler.Handle(Command(user.Email, "correct"), default);
+
+        result.Error.Code.Should().Be("Auth.InvalidCredentials");
+        result.Error.Metadata.Should().BeEmpty();
+        await _jwtTokenService.DidNotReceiveWithAnyArgs().GenerateTokensAsync(default!, default!, default);
+    }
+
     private static LoginCommand Command(string email, string password) =>
         new(email, password, RememberMe: false, IpAddress: "127.0.0.1");
 }

@@ -28,7 +28,7 @@ export const registerSchema = z
       .regex(/^\d{10}$/, 'Telefon numarası başında 0 olmadan 10 haneli olmalı (örnek: 5551234567).'),
     password: z
       .string()
-      .min(6, 'Şifre en az 6 karakter olmalı.')
+      .min(8, 'Şifre en az 8 karakter olmalı.')
       .max(128, 'Şifre en fazla 128 karakter olabilir.'),
     confirmPassword: z.string(),
   })

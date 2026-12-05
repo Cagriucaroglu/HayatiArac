@@ -27,8 +27,8 @@ describe('registerSchema', () => {
     expect(result.error?.issues[0]?.path).toEqual(['confirmPassword'])
   })
 
-  it('6 karakterden kısa şifreyi reddeder', () => {
-    const result = registerSchema.safeParse({ ...validRegister, password: '12345', confirmPassword: '12345' })
+  it('8 karakterden kısa şifreyi reddeder', () => {
+    const result = registerSchema.safeParse({ ...validRegister, password: 'gizli12', confirmPassword: 'gizli12' })
 
     expect(result.success).toBe(false)
   })
