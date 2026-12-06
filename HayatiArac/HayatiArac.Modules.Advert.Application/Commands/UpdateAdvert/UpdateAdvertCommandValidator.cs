@@ -21,7 +21,12 @@ public sealed class UpdateAdvertCommandValidator : AbstractValidator<UpdateAdver
             .GreaterThan(0).WithMessage("Fiyat 0'dan büyük olmalıdır.");
 
         RuleFor(x => x.Request.City)
-            .NotEmpty().WithMessage("Şehir bilgisi gereklidir.");
+            .NotEmpty().WithMessage("Şehir bilgisi gereklidir.")
+            .MaximumLength(100).WithMessage("Şehir en fazla 100 karakter olabilir.");
+
+        // Veritabanı sütunu 100 karakter; sınır burada olmazsa uzun değer 500 hatasına dönüşür.
+        RuleFor(x => x.Request.District)
+            .MaximumLength(100).WithMessage("İlçe en fazla 100 karakter olabilir.");
 
         RuleFor(x => x.Request.Brand)
             .NotEmpty().WithMessage("Marka gereklidir.")

@@ -26,6 +26,12 @@ export function AppLayout() {
                 <span className="hidden text-sm text-muted-foreground sm:inline">
                   {auth.session.user.userName}
                 </span>
+                <Button asChild>
+                  <Link to="/ilan-ver">İlan ver</Link>
+                </Button>
+                <Button variant="ghost" asChild>
+                  <Link to="/favoriler">Favoriler</Link>
+                </Button>
                 <Button variant="ghost" asChild>
                   <Link to="/profil">Profil</Link>
                 </Button>
