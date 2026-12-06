@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Linux/WSL'de çalışan dosyalar her checkout'ta LF kalmalı (CRLF ile bash "\r: command not found" verir).
+*.sh text eol=lf
+HayatiArac/deploy/** text eol=lf
+HayatiArac/nginx/** text eol=lf
