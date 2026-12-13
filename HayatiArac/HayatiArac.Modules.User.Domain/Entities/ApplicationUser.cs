@@ -48,6 +48,17 @@ public class ApplicationUser : BaseEntity
         LastName = lastName;
     }
 
+    /// <summary>
+    /// Profil kaydı yoksa oluşturur. <paramref name="created"/> true ise çağıran yeni profili
+    /// persistence katmanına açıkça eklemelidir (Id istemcide üretildiği için EF onu "Modified" sanabilir).
+    /// </summary>
+    public UserProfile EnsureProfile(out bool created)
+    {
+        created = Profile is null;
+        Profile ??= UserProfile.Create(Id);
+        return Profile;
+    }
+
     public void SetEmailVerified()
     {
         IsEmailVerified = true;

@@ -36,9 +36,16 @@ public class UserProfile : BaseEntity
         UpdatedAt = DateTime.UtcNow;
     }
 
-    public void UpdateBio(string bio)
+    public void ClearAddress()
     {
-        Bio = bio;
+        Address = null;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    // Boş/whitespace değer "hakkımda"yı temizler.
+    public void UpdateBio(string? bio)
+    {
+        Bio = string.IsNullOrWhiteSpace(bio) ? null : bio.Trim();
         UpdatedAt = DateTime.UtcNow;
     }
 

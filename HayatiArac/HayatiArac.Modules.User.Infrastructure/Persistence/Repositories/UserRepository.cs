@@ -49,4 +49,24 @@ public class UserRepository : IUserRepository
         _context.Users.Update(user);
         await _context.SaveChangesAsync(cancellationToken);
     }
+
+    // UserProfile operations
+    public async Task<ApplicationUser?> GetByIdWithProfileAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _context.Users
+            .Include(u => u.Profile)
+            .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+    }
+
+    // Users.Update(user) yeni profili (Id dolu olduğu için) "Modified" işaretler ve INSERT yerine UPDATE dener;
+    // bu yüzden yeni profil burada açıkça eklenir.
+    public void AddProfile(UserProfile profile)
+    {
+        _context.UserProfiles.Add(profile);
+    }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        return _context.SaveChangesAsync(cancellationToken);
+    }
 }

@@ -13,6 +13,13 @@ public interface IAdvertRepository : IRepository<Domain.Entities.Advert>
         SearchAdvertsRequestDto dto,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Kullanıcının Deleted dışındaki tüm ilanları, en yeni önce, sayfalı (salt okunur).</summary>
+    Task<PagedResultDto<Domain.Entities.Advert>> GetByOwnerPaginatedAsync(
+        Guid ownerUserId,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken = default);
+
     Task<List<Domain.Entities.Advert>> GetByOwnerUserIdAsync(Guid ownerUserId, CancellationToken cancellationToken = default);
 
     /// <summary>Kullanıcının aktif ilanı varsa döner (tek ilan kuralı).</summary>

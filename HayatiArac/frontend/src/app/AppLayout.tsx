@@ -30,6 +30,9 @@ export function AppLayout() {
                   <Link to="/ilan-ver">İlan ver</Link>
                 </Button>
                 <Button variant="ghost" asChild>
+                  <Link to="/ilanlarim">İlanlarım</Link>
+                </Button>
+                <Button variant="ghost" asChild>
                   <Link to="/favoriler">Favoriler</Link>
                 </Button>
                 <Button variant="ghost" asChild>

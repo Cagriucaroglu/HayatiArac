@@ -42,3 +42,23 @@ export const otpSchema = z.object({
   otpCode: z.string().regex(/^\d{6}$/, '6 haneli doğrulama kodunu girin.'),
 })
 export type OtpInput = z.infer<typeof otpSchema>
+
+// Backend: Commands/UpdateProfile/UpdateProfileCommandValidator.cs
+const optionalText = (max: number, message: string) => z.string().trim().max(max, message)
+
+export const profileSchema = z
+  .object({
+    firstName: z.string().trim().min(1, 'Ad gereklidir.').max(50, 'Ad en fazla 50 karakter olabilir.'),
+    lastName: z.string().trim().min(1, 'Soyad gereklidir.').max(50, 'Soyad en fazla 50 karakter olabilir.'),
+    city: optionalText(100, 'Şehir en fazla 100 karakter olabilir.'),
+    district: optionalText(100, 'İlçe en fazla 100 karakter olabilir.'),
+    bio: optionalText(500, 'Hakkımda en fazla 500 karakter olabilir.'),
+  })
+  // Şehir ve ilçe birlikte girilir ya da ikisi de boş bırakılır.
+  .superRefine((data, ctx) => {
+    if (data.city && !data.district)
+      ctx.addIssue({ code: 'custom', path: ['district'], message: 'Şehir girildiyse ilçe de gereklidir.' })
+    if (data.district && !data.city)
+      ctx.addIssue({ code: 'custom', path: ['city'], message: 'İlçe girildiyse şehir de gereklidir.' })
+  })
+export type ProfileInput = z.infer<typeof profileSchema>

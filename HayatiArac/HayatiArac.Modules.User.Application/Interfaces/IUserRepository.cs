@@ -11,4 +11,12 @@ public interface IUserRepository
     Task<ApplicationUser?> GetByPhoneAsync(string phoneNumber, CancellationToken cancellationToken = default);
     Task AddAsync(ApplicationUser user, CancellationToken cancellationToken = default);
     Task UpdateAsync(ApplicationUser user, CancellationToken cancellationToken = default);
+
+    // Profile operations
+    /// <summary>Kullanıcıyı profiliyle birlikte (tracked) getirir.</summary>
+    Task<ApplicationUser?> GetByIdWithProfileAsync(Guid id, CancellationToken cancellationToken = default);
+    /// <summary>Yeni oluşturulan profili açıkça "Added" olarak işaretler.</summary>
+    void AddProfile(UserProfile profile);
+    /// <summary>Tracked varlıklardaki değişiklikleri kaydeder.</summary>
+    Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }

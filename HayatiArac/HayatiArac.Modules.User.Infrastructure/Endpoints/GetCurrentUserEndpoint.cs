@@ -21,13 +21,14 @@ internal sealed class GetCurrentUserEndpoint : IEndpoint
 
             return result.IsSuccess
                 ? Results.Ok(result.Value)
-                : Results.Unauthorized();
+                : result.ToProblem();
         })
         .WithName("GetCurrentUser")
         .WithSummary("Mevcut kullanici bilgilerini getir")
         .WithTags("Users")
         .RequireAuthorization()
         .Produces<UserProfileDto>(StatusCodes.Status200OK)
-        .Produces<ProblemDetails>(StatusCodes.Status401Unauthorized);
+        .Produces<ProblemDetails>(StatusCodes.Status401Unauthorized)
+        .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
     }
 }

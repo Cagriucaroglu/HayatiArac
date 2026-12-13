@@ -27,7 +27,7 @@ public sealed class GetCurrentUserQueryHandler
         if (!_currentUserService.IsAuthenticated || _currentUserService.UserId == null)
             return Result.Failure<UserProfileDto>(Error.Unauthorized("User.Unauthenticated", "Kullanici giris yapmamis."));
 
-        var user = await _userRepository.GetByIdAsync(_currentUserService.UserId.Value, cancellationToken);
+        var user = await _userRepository.GetByIdWithProfileAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
             return Result.Failure<UserProfileDto>(Error.NotFound("User.NotFound", "Kullanici bulunamadi."));
 
@@ -36,7 +36,8 @@ public sealed class GetCurrentUserQueryHandler
             user.Email!,
             user.FirstName,
             user.LastName,
-            user.Profile?.PhoneNumber?.ToString(),
+            // Telefon kayıtta ApplicationUser üzerinde tutulur; profildeki alan şimdilik kullanılmıyor.
+            user.Profile?.PhoneNumber?.ToString() ?? user.PhoneNumber,
             user.Profile?.Address?.City,
             user.Profile?.Address?.District,
             user.Profile?.AvatarUrl,

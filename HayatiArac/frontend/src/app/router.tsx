@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 import { AdvertDetailPage } from '@/features/adverts/pages/AdvertDetailPage'
 import { CreateAdvertPage } from '@/features/adverts/pages/CreateAdvertPage'
 import { EditAdvertPage } from '@/features/adverts/pages/EditAdvertPage'
+import { MyAdvertsPage } from '@/features/adverts/pages/MyAdvertsPage'
 import { SearchPage } from '@/features/adverts/pages/SearchPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { ProfilePage } from '@/features/auth/pages/ProfilePage'
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
           { path: 'profil', element: <ProfilePage /> },
           { path: 'ilan-ver', element: <CreateAdvertPage /> },
           { path: 'ilan/:id/duzenle', element: <EditAdvertPage /> },
+          { path: 'ilanlarim', element: <MyAdvertsPage /> },
           { path: 'favoriler', element: <FavoritesPage /> },
         ],
       },

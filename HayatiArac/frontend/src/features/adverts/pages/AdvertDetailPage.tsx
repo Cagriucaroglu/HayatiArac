@@ -1,11 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FavoriteButton } from '@/features/favorites/FavoriteButton'
-import { favoriteKeys } from '@/features/favorites/api'
 import { ApiError } from '@/lib/api/errors'
 import { useAuth } from '@/lib/auth/useAuth'
 import {
@@ -19,9 +18,10 @@ import {
   TRANSMISSION_TYPES,
 } from '@/lib/enums'
 import { safeUrl } from '@/lib/safeUrl'
-import { advertKeys, deleteAdvert, getAdvert } from '../api'
+import { advertKeys, getAdvert } from '../api'
 import { isGuid } from '../schemas'
 import type { Advert } from '../types'
+import { useAdvertOwnerActions } from '../useAdvertOwnerActions'
 
 export function AdvertDetailPage() {
   const { id = '' } = useParams()
@@ -81,8 +81,8 @@ function AdvertDetail({ advert }: { advert: Advert }) {
 
         <div className="grid gap-1">
           {advert.status !== 'Active' && (
-            <p className="w-fit rounded-md bg-muted px-2 py-0.5 text-sm">
-              {enumLabel(ADVERT_STATUSES, advert.status)}
+            <p role="status" className="rounded-md bg-muted px-3 py-2 text-sm">
+              Bu ilan şu an yayında değil ({enumLabel(ADVERT_STATUSES, advert.status)}).
             </p>
           )}
           <h1 className="text-2xl font-semibold break-words">{advert.title}</h1>
@@ -105,7 +105,7 @@ function AdvertDetail({ advert }: { advert: Advert }) {
             <p>{advert.ownerDisplayName}</p>
             <PhoneNumber value={advert.ownerPhoneNumber} />
             {!isOwner && <FavoriteButton advertId={advert.id} />}
-            {isOwner && <OwnerActions advertId={advert.id} />}
+            {isOwner && <OwnerActions advertId={advert.id} isActive={advert.status === 'Active'} />}
           </CardContent>
         </Card>
 
@@ -183,34 +183,30 @@ function PhoneNumber({ value }: { value: string | null }) {
   )
 }
 
-function OwnerActions({ advertId }: { advertId: string }) {
+function OwnerActions({ advertId, isActive }: { advertId: string; isActive: boolean }) {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
-  const mutation = useMutation({
-    mutationFn: () => deleteAdvert(advertId),
-    onSuccess: async () => {
-      queryClient.removeQueries({ queryKey: advertKeys.detail(advertId) })
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: advertKeys.all }),
-        queryClient.invalidateQueries({ queryKey: favoriteKeys.list }),
-      ])
-      void navigate('/', { replace: true })
-    },
+  const { remove, deactivate, confirmDelete, confirmDeactivate } = useAdvertOwnerActions({
+    onDeleted: () => void navigate('/', { replace: true }),
   })
-
-  function handleDelete() {
-    if (window.confirm('Bu ilanı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.')) mutation.mutate()
-  }
+  const busy = remove.isPending || deactivate.isPending
 
   return (
     <div className="grid gap-2">
       <Button asChild variant="outline">
         <Link to={`/ilan/${advertId}/duzenle`}>Düzenle</Link>
       </Button>
-      <Button variant="destructive" disabled={mutation.isPending} onClick={handleDelete}>
-        {mutation.isPending ? 'Siliniyor…' : 'İlanı sil'}
+      {isActive && (
+        <Button variant="outline" disabled={busy} onClick={() => confirmDeactivate(advertId)}>
+          {deactivate.isPending ? 'Kaldırılıyor…' : 'Yayından kaldır'}
+        </Button>
+      )}
+      <Button variant="destructive" disabled={busy} onClick={() => confirmDelete(advertId)}>
+        {remove.isPending ? 'Siliniyor…' : 'İlanı sil'}
       </Button>
-      <ErrorAlert error={mutation.error} />
+      <ErrorAlert error={remove.error ?? deactivate.error} />
+      <Link to="/ilanlarim" className="text-sm underline underline-offset-4">
+        Tüm ilanlarım
+      </Link>
     </div>
   )
 }

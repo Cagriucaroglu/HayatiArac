@@ -1,6 +1,6 @@
 import { apiRequest } from '@/lib/api/client'
 import { endSession, type AuthTokenResponse } from '@/lib/auth/session'
-import type { LoginInput, RegisterInput } from './schemas'
+import type { LoginInput, ProfileInput, RegisterInput } from './schemas'
 import type { OtpChannel, RegisterResponse, UserProfile } from './types'
 
 export function login(input: LoginInput) {
@@ -33,8 +33,21 @@ export function resendOtp(channel: OtpChannel, userId: string) {
   })
 }
 
+export const userKeys = {
+  me: ['users', 'me'] as const,
+}
+
 export function getCurrentUser(signal?: AbortSignal) {
   return apiRequest<UserProfile>('/api/users/me', { signal })
+}
+
+// Boş bırakılan isteğe bağlı alanlar null gönderilir (backend'de "temizle" anlamına gelir).
+export function updateProfile(input: ProfileInput) {
+  const { firstName, lastName, city, district, bio } = input
+  return apiRequest<void>('/api/users/me', {
+    method: 'PUT',
+    body: { firstName, lastName, city: city || null, district: district || null, bio: bio || null },
+  })
 }
 
 // Sunucu çağrısı başarısız olsa bile (ağ hatası vb.) yerel oturum kapatılır.

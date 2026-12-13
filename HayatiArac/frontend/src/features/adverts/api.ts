@@ -12,6 +12,7 @@ export const advertKeys = {
   all: ['adverts'] as const,
   search: (request: SearchAdvertsRequest) => ['adverts', 'search', request] as const,
   detail: (id: string) => ['adverts', 'detail', id] as const,
+  mine: (page: number) => ['adverts', 'mine', page] as const,
   categories: ['adverts', 'categories'] as const,
 }
 
@@ -34,6 +35,17 @@ export function createAdvert(request: CreateAdvertRequest) {
 
 export function updateAdvert(request: UpdateAdvertRequest) {
   return apiRequest<void>(`/api/adverts/${encodeURIComponent(request.id)}`, { method: 'PUT', body: request })
+}
+
+export const MY_ADVERTS_PAGE_SIZE = 12
+
+export function getMyAdverts(page: number, signal?: AbortSignal) {
+  const params = new URLSearchParams({ pageNumber: String(page), pageSize: String(MY_ADVERTS_PAGE_SIZE) })
+  return apiRequest<PagedResult<Advert>>(`/api/adverts/mine?${params}`, { signal })
+}
+
+export function deactivateAdvert(id: string) {
+  return apiRequest<void>(`/api/adverts/${encodeURIComponent(id)}/deactivate`, { method: 'POST' })
 }
 
 export function deleteAdvert(id: string) {

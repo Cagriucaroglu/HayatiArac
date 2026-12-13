@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { ApiError } from '@/lib/api/errors'
 import { advertKeys, createAdvert, flattenCategories, getCategories } from '../api'
 import { AdvertForm } from '../components/AdvertForm'
 import { toCreateRequest } from '../schemas'
@@ -35,6 +36,11 @@ export function CreateAdvertPage() {
       </CardHeader>
       <CardContent className="grid gap-4">
         {categories.error && <ErrorAlert error={categories.error} />}
+        {mutation.error instanceof ApiError && mutation.error.code === 'Advert.AlreadyActive' && (
+          <Link to="/ilanlarim" className="text-sm underline underline-offset-4">
+            Mevcut ilanınızı İlanlarım sayfasından yönetebilirsiniz.
+          </Link>
+        )}
         <AdvertForm
           mode="create"
           defaultValues={{

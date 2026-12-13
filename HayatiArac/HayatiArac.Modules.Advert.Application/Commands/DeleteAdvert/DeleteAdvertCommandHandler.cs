@@ -1,6 +1,9 @@
 using HayatiArac.Modules.Advert.Application.Interfaces;
+using HayatiArac.Modules.Advert.Domain.Enums;
+using HayatiArac.Modules.Advert.IntegrationEvents;
 using HayatiArac.SharedKernel.Application;
 using HayatiArac.SharedKernel.Application.Interfaces;
+using MassTransit;
 using MediatR;
 
 namespace HayatiArac.Modules.Advert.Application.Commands.DeleteAdvert;
@@ -10,15 +13,18 @@ public sealed class DeleteAdvertCommandHandler : IRequestHandler<DeleteAdvertCom
     private readonly IAdvertRepository _advertRepository;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPublishEndpoint _publishEndpoint;
 
     public DeleteAdvertCommandHandler(
         IAdvertRepository advertRepository,
         ICurrentUserService currentUserService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IPublishEndpoint publishEndpoint)
     {
         _advertRepository = advertRepository;
         _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
+        _publishEndpoint = publishEndpoint;
     }
 
     public async Task<Result> Handle(DeleteAdvertCommand request, CancellationToken cancellationToken)
@@ -37,6 +43,13 @@ public sealed class DeleteAdvertCommandHandler : IRequestHandler<DeleteAdvertCom
 
         await _advertRepository.DeleteAsync(advert, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // İlan kalıcı silinir; favori listelerindeki kopyası "Silindi" olarak işaretlenir.
+        await _publishEndpoint.Publish(new AdvertStatusChangedIntegrationEvent
+        {
+            AdvertId = advert.Id,
+            Status = AdvertStatus.Deleted.ToString()
+        }, cancellationToken);
 
         return Result.Success();
     }

@@ -251,6 +251,9 @@ builder.Services.AddMassTransit(x =>
 
     // Register consumers from Advert module
     x.AddConsumers(typeof(AdvertModuleRegistration).Assembly);
+    // Advert'in User olaylarını dinleyen consumer'ları (UserRegistered, UserProfileUpdated) Application katmanında;
+    // AddConsumers yalnızca verilen assembly'yi taradığı için ayrıca eklenir.
+    x.AddConsumers(typeof(HayatiArac.Modules.Advert.Application.DependencyInjection).Assembly);
 
     x.AddConsumers(typeof(FavoriteModuleRegistration).Assembly);
 

@@ -113,6 +113,34 @@ public class AdvertRepository : IAdvertRepository
             totalPages);
     }
 
+    public async Task<PagedResultDto<Domain.Entities.Advert>> GetByOwnerPaginatedAsync(
+        Guid ownerUserId,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        pageNumber = pageNumber < 1 ? 1 : pageNumber;
+        pageSize = pageSize < 1 ? 20 : pageSize > 50 ? 50 : pageSize;
+
+        var query = _context.Adverts
+            .AsNoTracking()
+            .Where(a => a.OwnerUserId == ownerUserId && a.Status != AdvertStatus.Deleted);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var totalPages = (int)Math.Ceiling((double)totalCount / pageSize);
+
+        var adverts = await query
+            .Include(a => a.Category)
+            .Include(a => a.OwnerInfo)
+            .Include(a => a.Images)
+            .OrderByDescending(a => a.CreatedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return new PagedResultDto<Domain.Entities.Advert>(adverts, totalCount, pageNumber, pageSize, totalPages);
+    }
+
     public async Task<List<Domain.Entities.Advert>> GetByOwnerUserIdAsync(Guid ownerUserId, CancellationToken cancellationToken = default)
     {
         return await _context.Adverts

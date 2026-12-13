@@ -1,6 +1,6 @@
 using HayatiArac.Modules.Advert.Application.DTOs;
 using HayatiArac.Modules.Advert.Application.Interfaces;
-using HayatiArac.Modules.Advert.Domain.Entities;
+using HayatiArac.Modules.Advert.Application.Mappings;
 using HayatiArac.SharedKernel.Application;
 using MediatR;
 
@@ -27,34 +27,7 @@ public sealed class SearchAdvertsQueryHandler
         var pagedResult = await _advertRepository.SearchAdvertsPaginatedAsync(dto, cancellationToken);
 
         // Map domain entities to DTOs
-        var advertDtos = pagedResult.Items.Select(a => new AdvertDto(
-            a.Id,
-            a.Title,
-            a.Description,
-            a.Price.Amount,
-            a.Price.Currency.ToString(),
-            a.Location.City,
-            a.Location.District,
-            a.Status.ToString(),
-            a.Condition.ToString(),
-            a.Category.Name,
-            a.CategoryId,
-            a.OwnerInfo.DisplayName,
-            a.OwnerUserId,
-            a.ShowPhoneNumber ? a.OwnerInfo.PhoneNumber : null,
-            a.ShowPhoneNumber,
-            a.Images.Select(img => img.Url).ToList(),
-            a.CreatedAt,
-            a.ExpiresAt,
-            a.UpdatedAt,
-            a.Brand,
-            a.Model,
-            a.Year,
-            a.Mileage,
-            a.FuelType.ToString(),
-            a.TransmissionType.ToString(),
-            a.HasHeavyDamageRecord
-        )).ToList();
+        var advertDtos = pagedResult.Items.Select(a => a.ToDto()).ToList();
 
         // Return mapped result with same pagination info
         var result = new PagedResultDto<AdvertDto>(
