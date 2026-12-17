@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { Link, Outlet, useNavigate } from 'react-router'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { logout } from '@/features/auth/api'
 import { useAuth } from '@/lib/auth/useAuth'
@@ -57,6 +58,7 @@ export function AppLayout() {
                 </Button>
               </>
             )}
+            <ThemeToggle />
           </nav>
         </div>
       </header>

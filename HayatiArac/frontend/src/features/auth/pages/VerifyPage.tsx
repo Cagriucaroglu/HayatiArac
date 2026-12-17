@@ -92,7 +92,7 @@ export function VerifyPage() {
 function VerifiedNote({ text }: { text: string }) {
   return (
     <p className="flex items-center gap-2 text-sm" role="status">
-      <CircleCheck className="size-4 text-green-600" aria-hidden="true" />
+      <CircleCheck className="size-4 text-green-600 dark:text-green-500" aria-hidden="true" />
       {text}
     </p>
   )
