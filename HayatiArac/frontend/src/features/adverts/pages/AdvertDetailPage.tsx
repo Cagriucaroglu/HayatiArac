@@ -5,6 +5,7 @@ import { ErrorAlert } from '@/components/ErrorAlert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { FavoriteButton } from '@/features/favorites/FavoriteButton'
+import { ContactSeller } from '@/features/messaging/components/ContactSeller'
 import { ApiError } from '@/lib/api/errors'
 import { useAuth } from '@/lib/auth/useAuth'
 import {
@@ -105,6 +106,7 @@ function AdvertDetail({ advert }: { advert: Advert }) {
             <p>{advert.ownerDisplayName}</p>
             <PhoneNumber value={advert.ownerPhoneNumber} />
             {!isOwner && <FavoriteButton advertId={advert.id} />}
+            {!isOwner && advert.status === 'Active' && <ContactSeller advert={advert} />}
             {isOwner && <OwnerActions advertId={advert.id} isActive={advert.status === 'Active'} />}
           </CardContent>
         </Card>

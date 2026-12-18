@@ -3,6 +3,7 @@ import { Link, Outlet, useNavigate } from 'react-router'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { logout } from '@/features/auth/api'
+import { MessagesNavLink } from '@/features/messaging/components/MessagesNavLink'
 import { useAuth } from '@/lib/auth/useAuth'
 
 export function AppLayout() {
@@ -36,6 +37,7 @@ export function AppLayout() {
                 <Button variant="ghost" asChild>
                   <Link to="/favoriler">Favoriler</Link>
                 </Button>
+                <MessagesNavLink />
                 <Button variant="ghost" asChild>
                   <Link to="/profil">Profil</Link>
                 </Button>

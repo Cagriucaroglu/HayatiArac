@@ -9,6 +9,8 @@ import { ProfilePage } from '@/features/auth/pages/ProfilePage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { VerifyPage } from '@/features/auth/pages/VerifyPage'
 import { FavoritesPage } from '@/features/favorites/FavoritesPage'
+import { ConversationPage } from '@/features/messaging/pages/ConversationPage'
+import { ConversationsPage } from '@/features/messaging/pages/ConversationsPage'
 import { AppLayout } from './AppLayout'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -30,6 +32,8 @@ export const router = createBrowserRouter([
           { path: 'ilan/:id/duzenle', element: <EditAdvertPage /> },
           { path: 'ilanlarim', element: <MyAdvertsPage /> },
           { path: 'favoriler', element: <FavoritesPage /> },
+          { path: 'mesajlar', element: <ConversationsPage /> },
+          { path: 'mesajlar/:id', element: <ConversationPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },
