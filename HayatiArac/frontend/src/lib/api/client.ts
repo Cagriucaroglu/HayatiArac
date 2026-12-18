@@ -6,7 +6,7 @@ import { ApiError, toApiError } from './errors'
 const PROACTIVE_REFRESH_MS = 60_000
 
 export type ApiRequestOptions = {
-  method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
 }

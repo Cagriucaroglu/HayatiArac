@@ -11,6 +11,7 @@ import { VerifyPage } from '@/features/auth/pages/VerifyPage'
 import { FavoritesPage } from '@/features/favorites/FavoritesPage'
 import { ConversationPage } from '@/features/messaging/pages/ConversationPage'
 import { ConversationsPage } from '@/features/messaging/pages/ConversationsPage'
+import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { AppLayout } from './AppLayout'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
           { path: 'favoriler', element: <FavoritesPage /> },
           { path: 'mesajlar', element: <ConversationsPage /> },
           { path: 'mesajlar/:id', element: <ConversationPage /> },
+          { path: 'bildirimler', element: <NotificationsPage /> },
         ],
       },
       { path: '*', element: <NotFoundPage /> },

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { logout } from '@/features/auth/api'
 import { MessagesNavLink } from '@/features/messaging/components/MessagesNavLink'
 import { MessagingRealtime } from '@/features/messaging/components/MessagingRealtime'
+import { NotificationsNavLink } from '@/features/notifications/NotificationsNavLink'
 import { useAuth } from '@/lib/auth/useAuth'
 
 export function AppLayout() {
@@ -40,6 +41,7 @@ export function AppLayout() {
                   <Link to="/favoriler">Favoriler</Link>
                 </Button>
                 <MessagesNavLink />
+                <NotificationsNavLink />
                 <Button variant="ghost" asChild>
                   <Link to="/profil">Profil</Link>
                 </Button>
