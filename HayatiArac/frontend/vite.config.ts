@@ -21,6 +21,11 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8080',
       },
+      // SignalR hub'ları (/hubs/messaging, /hubs/notifications); ws: WebSocket yükseltmesini de iletir.
+      '/hubs': {
+        target: 'http://localhost:8080',
+        ws: true,
+      },
     },
   },
   test: {

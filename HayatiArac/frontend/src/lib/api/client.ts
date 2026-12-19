@@ -36,6 +36,12 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   return (text ? JSON.parse(text) : undefined) as T
 }
 
+// fetch dışı bağlantılar (SignalR) için: süresi dolmak üzereyse önce yenilenmiş access token.
+export async function getFreshAccessToken(): Promise<string> {
+  await refreshIfExpiring()
+  return currentToken() ?? ''
+}
+
 function currentToken(): string | null {
   return authStore.getSnapshot().session?.accessToken ?? null
 }

@@ -2,13 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { formatFullDateTime, formatShortDateTime } from '@/lib/serverDate'
-import { CONVERSATIONS_REFETCH_MS, getConversations, messagingKeys } from '../api'
+import { getConversations, messagingKeys } from '../api'
 
 export function ConversationsPage() {
   const { data, isPending, error } = useQuery({
     queryKey: messagingKeys.list,
     queryFn: ({ signal }) => getConversations(signal),
-    refetchInterval: CONVERSATIONS_REFETCH_MS,
   })
 
   if (isPending) return <p className="text-muted-foreground">Yükleniyor…</p>

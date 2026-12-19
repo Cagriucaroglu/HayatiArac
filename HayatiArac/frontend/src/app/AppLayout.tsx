@@ -4,6 +4,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { logout } from '@/features/auth/api'
 import { MessagesNavLink } from '@/features/messaging/components/MessagesNavLink'
+import { MessagingRealtime } from '@/features/messaging/components/MessagingRealtime'
 import { useAuth } from '@/lib/auth/useAuth'
 
 export function AppLayout() {
@@ -16,6 +17,7 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      {auth.status === 'authenticated' && <MessagingRealtime userId={auth.session.user.userId} />}
       <header className="border-b">
         <div className="flex h-14 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="font-semibold">

@@ -7,14 +7,7 @@ import { isGuid } from '@/features/adverts/schemas'
 import { ApiError } from '@/lib/api/errors'
 import { useAuth } from '@/lib/auth/useAuth'
 import { formatFullDateTime, formatShortDateTime } from '@/lib/serverDate'
-import {
-  getConversations,
-  getMessages,
-  MESSAGES_REFETCH_MS,
-  messagingKeys,
-  sendMessage,
-  type Message,
-} from '../api'
+import { getConversations, getMessages, messagingKeys, sendMessage, type Message } from '../api'
 import { MessageForm } from '../components/MessageForm'
 
 export function ConversationPage() {
@@ -37,7 +30,6 @@ export function ConversationPage() {
     queryKey: messagingKeys.messages(id),
     queryFn: ({ signal }) => getMessages(id, signal),
     enabled: validId,
-    refetchInterval: MESSAGES_REFETCH_MS,
   })
 
   const send = useMutation({

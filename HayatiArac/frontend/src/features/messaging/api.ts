@@ -30,10 +30,6 @@ export type StartConversationRequest = {
   initialMessage: string
 }
 
-// Yeni mesajlar için SignalR (/hubs/messaging) yerine şimdilik düzenli aralıkla yeniden sorgulanır.
-export const CONVERSATIONS_REFETCH_MS = 15_000
-export const MESSAGES_REFETCH_MS = 5_000
-
 export const messagingKeys = {
   all: ['conversations'] as const,
   list: ['conversations', 'list'] as const,
