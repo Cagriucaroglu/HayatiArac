@@ -9,6 +9,7 @@ public class MessagingDbContext : DbContext
 
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<Message> Messages => Set<Message>();
+    public DbSet<AdvertSnapshot> AdvertSnapshots => Set<AdvertSnapshot>();
 
     public MessagingDbContext(DbContextOptions<MessagingDbContext> options) : base(options)
     {

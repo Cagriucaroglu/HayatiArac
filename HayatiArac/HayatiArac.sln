@@ -63,6 +63,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HayatiArac.Modules.Notifica
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Notification", "Notification", "{4076791A-C897-4E18-BDDF-A920B658E1F4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HayatiArac.Modules.Messaging.Tests", "HayatiArac.Modules.Messaging.Tests\HayatiArac.Modules.Messaging.Tests.csproj", "{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -313,6 +315,18 @@ Global
 		{DEAB905C-D468-496D-AEE1-A9BAC40D709A}.Release|x64.Build.0 = Release|Any CPU
 		{DEAB905C-D468-496D-AEE1-A9BAC40D709A}.Release|x86.ActiveCfg = Release|Any CPU
 		{DEAB905C-D468-496D-AEE1-A9BAC40D709A}.Release|x86.Build.0 = Release|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Debug|x64.Build.0 = Debug|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Debug|x86.Build.0 = Debug|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Release|x64.ActiveCfg = Release|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Release|x64.Build.0 = Release|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Release|x86.ActiveCfg = Release|Any CPU
+		{2FAE84C3-F4E2-4E12-9DE3-8903C91DDFBF}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -7,6 +7,7 @@ public sealed record AdvertCreatedIntegrationEvent : IntegrationEvent
     public required Guid AdvertId { get; init; }
     public required string Title { get; init; }
     public required Guid OwnerUserId { get; init; }
+    public string? OwnerDisplayName { get; init; }
     public required string Brand { get; init; }
     public required string Model { get; init; }
     public required int Year { get; init; }

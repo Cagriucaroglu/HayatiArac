@@ -110,6 +110,7 @@ public sealed class CreateAdvertCommandHandler : IRequestHandler<CreateAdvertCom
             AdvertId = advert.Id,
             Title = advert.Title,
             OwnerUserId = advert.OwnerUserId,
+            OwnerDisplayName = ownerInfo.DisplayName,
             Brand = advert.Brand,
             Model = advert.Model,
             Year = advert.Year,

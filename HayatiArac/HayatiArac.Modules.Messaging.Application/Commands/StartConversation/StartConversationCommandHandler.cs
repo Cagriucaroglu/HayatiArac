@@ -1,4 +1,4 @@
-﻿using HayatiArac.Modules.Messaging.Application.DTOs;
+using HayatiArac.Modules.Messaging.Application.DTOs;
 using HayatiArac.Modules.Messaging.Application.Events;
 using HayatiArac.Modules.Messaging.Application.Interfaces;
 using HayatiArac.Modules.Messaging.Domain.Entities;
@@ -12,47 +12,68 @@ namespace HayatiArac.Modules.Messaging.Application.Commands.StartConversation;
 public sealed class StartConversationCommandHandler(
         IConversationRepository conversationRepository,
         IMessageRepository messageRepository,
+        IAdvertSnapshotRepository advertSnapshotRepository,
         IMessagingUnitOfWork unitOfWork,
         ICurrentUserService currentUserService,
-        IPublishEndpoint publishEndpoint) : IRequestHandler<StartConversationCommand , Result<Guid>>
+        IPublishEndpoint publishEndpoint) : IRequestHandler<StartConversationCommand, Result<Guid>>
 {
+    private const string FallbackDisplayName = "Kullanıcı";
+
     public async Task<Result<Guid>> Handle(StartConversationCommand request, CancellationToken cancellationToken)
     {
         Guid? buyerId = currentUserService.UserId;
-        if(!buyerId.HasValue)
-        {
+        if (!buyerId.HasValue)
             return Result.Failure<Guid>(Error.Unauthorized("User.Unauthorized", "Kullanıcı doğrulanamadı"));
-        }
+
         StartConversationDto dto = request.Dto;
-        if(buyerId == dto.SellerId)
-        {
+
+        Error? contentError = MessageContentRules.Validate(dto.InitialMessage);
+        if (contentError is not null)
+            return Result.Failure<Guid>(contentError);
+
+        // İlan bilgisi istemciden değil, Advert modülünden gelen kopyadan okunur
+        AdvertSnapshot? advert = await advertSnapshotRepository.GetByAdvertIdAsync(dto.AdvertId, cancellationToken);
+        if (advert is null)
+            return Result.Failure<Guid>(Error.NotFound("Advert.NotFound", "İlan bulunamadı."));
+
+        if (buyerId.Value == advert.SellerId)
             return Result.Failure<Guid>(Error.Validation("Messaging.SelfMessage", "Kendi ilanınıza mesaj gönderemezsiniz"));
+
+        Conversation? conversation = await conversationRepository.GetByParticipantsAndAdvertAsync(
+            buyerId.Value, advert.SellerId, advert.AdvertId, cancellationToken);
+
+        // Alıcının e-postası hiçbir zaman isim olarak kaydedilmez
+        string buyerName = currentUserService.DisplayName ?? FallbackDisplayName;
+
+        if (conversation is null)
+        {
+            conversation = Conversation.Create(
+                advert.AdvertId,
+                advert.Title,
+                buyerId.Value,
+                buyerName,
+                advert.SellerId,
+                string.IsNullOrWhiteSpace(advert.SellerDisplayName) ? FallbackDisplayName : advert.SellerDisplayName);
+            await conversationRepository.AddAsync(conversation, cancellationToken);
         }
-
-        Conversation? conversation = await conversationRepository.GetByParticipantsAndAdvertAsync(buyerId.Value, dto.SellerId, dto.AdvertId, cancellationToken);
-
-        Guid conversationId;
-        if (conversation is not null)
-            conversationId = conversation.Id;
         else
         {
-            string buyerName = currentUserService.Email ?? "Kullanıcı";
-            Conversation conversation1 = Conversation.Create(dto.AdvertId,dto.AdvertTitle,buyerId.Value, buyerName, dto.SellerId, dto.SellerDisplayName);
-            await conversationRepository.AddAsync(conversation1, cancellationToken);
-            conversationId = conversation1.Id;
-        }
-        Message message = Message.Create(conversationId, buyerId.Value, dto.InitialMessage);
-        await messageRepository.AddAsync(message, cancellationToken);
-
-        if (conversation is not null)
             conversation.UpdateLastMessageAt();
+        }
+
+        Message message = Message.Create(conversation.Id, buyerId.Value, dto.InitialMessage);
+        await messageRepository.AddAsync(message, cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        publishEndpoint.Publish(new MessageSentEvent(conversationId, dto.SellerId, buyerId.Value, currentUserService.Email,
-            dto.InitialMessage, message.CreatedAt), cancellationToken);
+        await publishEndpoint.Publish(new MessageSentEvent(
+            conversation.Id,
+            advert.SellerId,
+            buyerId.Value,
+            conversation.BuyerDisplayName,
+            dto.InitialMessage,
+            message.CreatedAt), cancellationToken);
 
-        return Result.Success(conversationId);
+        return Result.Success(conversation.Id);
     }
-
 }

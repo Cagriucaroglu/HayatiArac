@@ -36,6 +36,10 @@ public sealed class SendMessageCommandHandler : IRequestHandler<SendMessageComma
         if (!senderId.HasValue)
             return Result.Failure<Guid>(Error.Unauthorized("User.Unauthorized", "Kullanıcı doğrulanamadı."));
 
+        Error? contentError = MessageContentRules.Validate(request.Content);
+        if (contentError is not null)
+            return Result.Failure<Guid>(contentError);
+
         Conversation? conversation = await _conversationRepository.GetByIdAsync(request.ConversationId, cancellationToken);
         if (conversation is null)
             return Result.Failure<Guid>(Error.NotFound("Conversation.NotFound", "Konuşma bulunamadı."));
@@ -49,15 +53,16 @@ public sealed class SendMessageCommandHandler : IRequestHandler<SendMessageComma
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        Guid recipientId = conversation.BuyerId == senderId.Value
-            ? conversation.SellerId
-            : conversation.BuyerId;
+        bool senderIsBuyer = conversation.BuyerId == senderId.Value;
+        Guid recipientId = senderIsBuyer ? conversation.SellerId : conversation.BuyerId;
+        // Karşı tarafa e-posta değil, konuşmada kayıtlı görünen ad gider
+        string senderName = senderIsBuyer ? conversation.BuyerDisplayName : conversation.SellerDisplayName;
 
         await _publishEndpoint.Publish(new MessageSentEvent(
             conversation.Id,
             recipientId,
             senderId.Value,
-            _currentUserService.Email ?? "Kullanıcı",
+            senderName,
             request.Content,
             message.CreatedAt), cancellationToken);
 

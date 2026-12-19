@@ -16,6 +16,7 @@ public static class DependencyInjection
             sqlServer => sqlServer.MigrationsHistoryTable("__EFMigrationsHistory", MessagingDbContext.Schema)));
         services.AddScoped<IConversationRepository , ConversationRepository>();
         services.AddScoped<IMessageRepository , MessageRepository>();
+        services.AddScoped<IAdvertSnapshotRepository, AdvertSnapshotRepository>();
         services.AddScoped<IMessagingUnitOfWork, MessagingUnitOfWork>();
 
         services.AddSignalR();

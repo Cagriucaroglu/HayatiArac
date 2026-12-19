@@ -26,6 +26,19 @@ public sealed class CurrentUserService : ICurrentUserService
     public string? Email => _httpContextAccessor.HttpContext?.User
         .FindFirstValue(ClaimTypes.Email);
 
+    public string? DisplayName
+    {
+        get
+        {
+            var user = _httpContextAccessor.HttpContext?.User;
+            if (user is null)
+                return null;
+
+            var fullName = $"{user.FindFirstValue(ClaimTypes.GivenName)} {user.FindFirstValue(ClaimTypes.Surname)}".Trim();
+            return string.IsNullOrWhiteSpace(fullName) ? null : fullName;
+        }
+    }
+
     public bool IsAuthenticated => _httpContextAccessor.HttpContext?.User
         .Identity?.IsAuthenticated ?? false;
 }

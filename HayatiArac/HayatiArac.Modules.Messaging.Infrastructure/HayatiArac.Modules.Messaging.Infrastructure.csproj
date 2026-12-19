@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\HayatiArac.SharedKernel\HayatiArac.SharedKernel.csproj" />
     <ProjectReference Include="..\HayatiArac.Modules.Messaging.Application\HayatiArac.Modules.Messaging.Application.csproj" />
+    <ProjectReference Include="..\HayatiArac.Modules.Advert.IntegrationEvents\HayatiArac.Modules.Advert.IntegrationEvents.csproj" />
   </ItemGroup>
 
   <ItemGroup>
